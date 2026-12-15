@@ -1,0 +1,135 @@
+/* One stylesheet for the whole app for now. Colors live in variables
+   so a theme change later means editing a few lines here. */
+:root {
+  --bg: #0f1530;
+  --panel: #18204a;
+  --cell: #23308a;
+  --cell-done: #1f6f4a;
+  --accent: #f2c94c;
+  --text: #f4f6ff;
+  --muted: #9aa3c7;
+  --radius: 8px;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+input, textarea, button {
+  font: inherit;
+  color: inherit;
+}
+
+input, textarea {
+  background: #0b1026;
+  border: 1px solid #3a4580;
+  border-radius: var(--radius);
+  padding: 0.5rem 0.6rem;
+}
+
+input:focus, textarea:focus, button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.title-input {
+  font-size: 1.6rem;
+  font-weight: 700;
+  flex: 1 1 18rem;
+}
+
+.size-controls {
+  display: flex;
+  gap: 0.6rem;
+  align-items: end;
+}
+.size-controls label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.size-controls input { width: 5.5rem; }
+
+button {
+  background: var(--accent);
+  color: #1a1a1a;
+  border: none;
+  border-radius: var(--radius);
+  padding: 0.55rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.4; cursor: default; }
+
+/* The grid: --columns is set from React to the number of subjects. */
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.subject-input {
+  text-align: center;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: var(--panel);
+}
+
+.clue-cell {
+  position: relative;
+  min-height: 4rem;
+  background: var(--cell);
+  color: var(--accent);
+  font-size: 1.4rem;
+  font-weight: 800;
+  border: 2px solid transparent;
+}
+.clue-cell.done { background: var(--cell-done); }
+.clue-cell.selected { border-color: var(--accent); }
+
+.clue-check {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.45rem;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.clue-editor {
+  background: var(--panel);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  display: grid;
+  gap: 0.75rem;
+}
+.clue-editor h2 { margin: 0; font-size: 1.1rem; color: var(--accent); }
+.clue-editor label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.clue-editor input[type='number'] { width: 8rem; }
+
+.status { color: var(--muted); }
+.status .ready { color: #6fdc9c; }
+.status summary { cursor: pointer; }

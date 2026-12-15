@@ -1,0 +1,11 @@
+# Installed packages: anyone can recreate these with `npm install`
+node_modules/
+
+# Build output from `npm run build`
+dist/
+
+# Editor and OS clutter
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
