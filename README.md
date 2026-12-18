@@ -28,7 +28,7 @@ npm start        # starts the game and opens your browser
 ## Roadmap
 
 1. **Board editor** (done): pick the size, name subjects, write clues and answers.
-2. Play screen: open a tile, reveal the answer, keep team scores.
+2. **Play screen** (done): open a tile, reveal the answer, keep team scores.
 3. Save and load: keep boards in the browser; export and import JSON files.
 4. Node.js (Express) server that saves boards as files.
 5. Host view and audience view in separate windows.

@@ -77,3 +77,86 @@ typed clues, the app asks first.
    Change it back.
 2. In `src/styles.css`, change `--cell` to another color.
 3. Add a placeholder to the "Correct response" box in `src/components/ClueEditor.jsx`.
+
+## Stage 2: the play screen and scores
+
+### How the host plays
+
+1. Press **Play** in the editor. If clues are missing, the app asks first.
+2. Click a tile. The clue fills the screen.
+3. Press **Space** (or the button) to show the answer.
+4. Mark each team ✓ (gains the tile's points) or ✗ (loses them). Press the same mark again to undo it.
+5. Press **Esc** to go back. The tile goes blank but stays clickable, so you can reopen it to fix a score.
+6. When every tile is played, a banner names the winner or the tie.
+
+### Switching screens without a router
+
+`App` keeps `mode` in state, `'edit'` or `'play'`, and an `if` picks the screen.
+Bigger apps use a *router* library, so each screen gets its own web address
+(`/edit`, `/play`). With two screens, that's more machinery than we need.
+
+### Lifting state up
+
+In Stage 1, the board lived in `App` and the editor was drawn inside `App`.
+Now there are two screens, and both need the board. The rule: **state lives
+in the closest parent shared by everything that needs it.** So `App` owns
+`board` and `game`, and each screen gets them through props.
+
+The selected cell is only needed by the editor, so that state moved down into
+`EditorScreen`. Keep state as low as it can go, and as high as it must.
+
+### Derived state: scores are calculated, never stored
+
+The game stores *what happened* (`results`: which team was right or wrong on
+which clue), not the scores. `scores(game, board)` adds them up every time
+the screen draws.
+
+In SQL terms: we keep the transaction rows and compute
+`SUM(points)` in a query, instead of keeping a running-balance column that
+can drift out of step. That's why undo is easy. Removing a mark is all it
+takes, with no "subtract the points back" step to get wrong. It's also why
+editing a tile's points mid-game fixes the scores automatically.
+
+### Ids, not positions
+
+Teams have an `id` that never changes and is never reused. Marks point at the
+id. If you removed "Team 2" and marks pointed at *positions*, Team 3 would
+slide into position 2 and inherit Team 2's points. It's the same reason a
+database row gets a primary key instead of being referred to by row number.
+React's `key` follows the same idea: `key={team.id}`.
+
+### useEffect: doing things outside React
+
+React draws the screen from state. Listening for key presses on the whole
+window is outside that job: it's a *side effect*. `useEffect` runs your code
+after React draws:
+
+```jsx
+useEffect(() => {
+  window.addEventListener('keydown', handleKey);       // set up
+  return () => window.removeEventListener('keydown', handleKey); // clean up
+}, [revealed, onReveal, onClose]);                     // re-run when these change
+```
+
+The returned function is the **cleanup**. React runs it before the effect runs
+again and when the card closes. Without it, every redraw would add another
+listener, like opening a database connection per request and never closing it.
+
+The list at the end is the **dependency array**. The effect re-runs whenever
+something in it changes, so the listener always sees the current `revealed`.
+Leave something out, and the listener keeps an old value. That's called a
+*stale closure*, one of the most common React bugs.
+
+### Conditional drawing
+
+- `{open && <ClueCard ... />}` draws the card only when a clue is open.
+- `{revealed ? <Answer/> : <ShowButton/>}` picks one of two.
+
+### Try it yourself
+
+1. In `ClueCard.jsx`, make the **A** key also show the answer.
+2. In `game.js`, add a test first: "a wrong answer costs half the points."
+   Watch it fail, then change `scores` to make it pass. (Undo after, or keep it as a house rule!)
+3. Remove `onClose` from the `useEffect` dependency array. React will still
+   work here, but read the "stale closure" paragraph above and work out why
+   it *could* break. Then put it back.
