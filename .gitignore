@@ -9,3 +9,6 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
+
+# Personal study notes (kept local only)
+LEARNING.md
