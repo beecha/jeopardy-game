@@ -1,19 +1,19 @@
 # Trivia Board
 
 A customizable trivia board game. The host picks how many subjects (columns)
-and how many questions per subject (rows), writes the clues and answers ahead
-of time, and then runs the game on a shared screen.
+and how many questions per subject (rows), write your clues and answers ahead
+of time, and then runs the game on web browser.
 
-**Play it:** https://beecha.github.io/jeopardy-game/. Nothing to install.
+**Play it:** https://beecha.github.io/jeopardy-game/.
 
 It is **serverless**: the whole game runs in the browser, and boards are
-saved in the browser too. There is no backend to run or pay for.
+saved in the browser too.
 
-## How a game night works
+## How to set the game
 
 ### 1. Before the game: prepare the board
 
-Do this **privately**, before anyone can see your screen. The editor shows
+As the host, please fill the clues and answers before sharing the screen. The editor shows
 every answer.
 
 1. Open the game and name it.
@@ -22,10 +22,11 @@ every answer.
 4. Click each tile and fill in its **points**, the **clue** you'll read out, and
    the **correct response**. Filled tiles turn green with a ✓.
 5. When the status line says *Board is complete and ready to play*, you're set.
+6. Enter your teams or players. Up to 20 max.
 
 Everything saves automatically in your browser. To keep a backup, or to
 prepare on another computer, use **Export board** and **Import board**
-(boards are `.json` files). To try it out, import
+(boards are `.json` files). Try this sample game I've prepared, import
 [`samples/sample-board.json`](samples/sample-board.json).
 
 ### 2. Share your screen
@@ -37,9 +38,11 @@ HDMI cable to a TV.
 
 ### 3. Run the game
 
-1. Teams take turns picking a subject and a point value. Click that tile.
+There're no buzzers, therefore please figure out how each team or player will get their turn.
+
+1. Teams will pick a subject and a point value. Click that tile.
 2. Read the clue out loud.
-3. **There are no buzzers.** Players answer out loud, by raising a hand,
+3. Players answer out loud, by raising a hand,
    or in whatever order the host chooses. The host decides who answers.
 4. Press **Space** (or **Show answer**) to reveal the correct response.
 5. Mark each team **✓** (gains the points) or **✗** (loses them). Press the
@@ -103,13 +106,10 @@ without a server:
   only the board and clues, while the host's window keeps the answers and
   scoring controls. The two stay in sync in the same browser with
   `BroadcastChannel`. You could then share your screen while editing, without
-  showing the answers.
+  showing the answers. Great if you don't have two monitors.
 - **Keyboard buzzers.** Each team gets a key on the host's keyboard, and the
   first press locks the others out. (Phones as buzzers would need a server,
   so that's out of scope.)
 - **Timer** for each clue.
 - **Wager tiles** and a **final round** where teams bet their points.
 - **Works offline** after the first visit (an installable web app).
-
-See [LEARNING.md](LEARNING.md) for what each stage taught and why the code is
-built the way it is.
