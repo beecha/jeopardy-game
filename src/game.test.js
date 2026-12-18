@@ -90,6 +90,15 @@ test('teams are tracked by id, so removing one keeps the others\' points', () =>
   assert.equal(game.teams.find((t) => t.id === 3).name, 'Owls');
 });
 
+test('up to 20 teams can play', () => {
+  assert.equal(MAX_TEAMS, 20);
+  let game = createGame(19);
+  game = addTeam(game);
+  assert.equal(game.teams.length, 20);
+  assert.equal(game.teams.at(-1).name, 'Team 20');
+  assert.equal(createGame(25).teams.length, 20); // asking for more gives 20
+});
+
 test('team count stays within the limits', () => {
   let game = createGame(MAX_TEAMS);
   assert.equal(addTeam(game), game);

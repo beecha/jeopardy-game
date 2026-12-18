@@ -20,7 +20,7 @@
 export const RIGHT = 1;
 export const WRONG = -1;
 export const MIN_TEAMS = 1;
-export const MAX_TEAMS = 6;
+export const MAX_TEAMS = 20;
 
 // Teams are found by id, not by their position in the list, so removing
 // Team 2 doesn't suddenly give Team 3's points to someone else.

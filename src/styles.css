@@ -220,6 +220,9 @@ button.secondary:hover { border-color: var(--accent); }
   place-items: center;
   padding: 1.5rem;
   background: rgba(5, 8, 25, 0.92);
+  /* With many teams the card can be taller than a small laptop screen:
+     let it scroll instead of hiding the buttons off the bottom. */
+  overflow-y: auto;
 }
 .clue-card {
   width: min(900px, 100%);
