@@ -29,7 +29,8 @@ npm start        # starts the game and opens your browser
 
 1. **Board editor** (done): pick the size, name subjects, write clues and answers.
 2. **Play screen** (done): open a tile, reveal the answer, keep team scores.
-3. Save and load: keep boards in the browser; export and import JSON files.
+3. **Save and load** (done): saves automatically in the browser; export and import boards as `.json` files.
+   Try importing [`samples/sample-board.json`](samples/sample-board.json).
 4. Node.js (Express) server that saves boards as files.
 5. Host view and audience view in separate windows.
 6. Optional: players buzz in from their phones over Wi-Fi.

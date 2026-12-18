@@ -16,19 +16,31 @@ import {
 import SizeControls from './SizeControls.jsx';
 import BoardGrid from './BoardGrid.jsx';
 import ClueEditor from './ClueEditor.jsx';
+import BoardFileButtons from './BoardFileButtons.jsx';
 
-export default function EditorScreen({ board, onBoardChange, onPlay, gameInProgress }) {
+export default function EditorScreen({
+  board,
+  onBoardChange,
+  onPlay,
+  onImport,
+  onStartOver,
+  gameInProgress,
+  saveOk,
+}) {
   // Which cell is selected only matters while editing, so it stays here.
-  const [selected, setSelected] = useState({ col: 0, row: 0 });
+  const [chosen, setChosen] = useState({ col: 0, row: 0 });
 
   const size = boardSize(board);
   const problems = boardProblems(board);
 
+  // The board can change size under us (resize, import, start over).
+  // If the chosen cell no longer exists, use the first cell instead.
+  // This is worked out on every draw, so it can never point at a missing cell.
+  const selected =
+    chosen.col < size.subjects && chosen.row < size.questions ? chosen : { col: 0, row: 0 };
+
   function handleResize(subjects, questions) {
     onBoardChange(resizeBoard(board, subjects, questions));
-    if (selected.col >= subjects || selected.row >= questions) {
-      setSelected({ col: 0, row: 0 });
-    }
   }
 
   return (
@@ -40,7 +52,15 @@ export default function EditorScreen({ board, onBoardChange, onPlay, gameInProgr
           value={board.title}
           onChange={(e) => onBoardChange(setTitle(board, e.target.value))}
         />
-        <SizeControls board={board} size={size} onResize={handleResize} />
+        <SizeControls
+          // Changing a component's key makes React throw it away and build a
+          // fresh one. So when the board's size changes from anywhere (an
+          // import, say), the boxes restart with the new numbers.
+          key={`${size.subjects}x${size.questions}`}
+          board={board}
+          size={size}
+          onResize={handleResize}
+        />
         <button type="button" className="play-button" onClick={() => onPlay(problems)}>
           {gameInProgress ? 'Resume game ▶' : 'Play ▶'}
         </button>
@@ -49,7 +69,7 @@ export default function EditorScreen({ board, onBoardChange, onPlay, gameInProgr
       <BoardGrid
         board={board}
         selected={selected}
-        onSelect={setSelected}
+        onSelect={setChosen}
         onRenameSubject={(col, name) => onBoardChange(renameSubject(board, col, name))}
       />
 
@@ -61,20 +81,34 @@ export default function EditorScreen({ board, onBoardChange, onPlay, gameInProgr
         }
       />
 
-      <section className="status">
-        {problems.length === 0 ? (
-          <p className="ready">Board is complete and ready to play.</p>
-        ) : (
-          <details>
-            <summary>{problems.length} thing(s) left to fill in</summary>
-            <ul>
-              {problems.map((problem) => (
-                <li key={problem}>{problem}</li>
-              ))}
-            </ul>
-          </details>
-        )}
-      </section>
+      <footer className="editor-footer">
+        <section className="status">
+          {problems.length === 0 ? (
+            <p className="ready">Board is complete and ready to play.</p>
+          ) : (
+            <details>
+              <summary>{problems.length} thing(s) left to fill in</summary>
+              <ul>
+                {problems.map((problem) => (
+                  <li key={problem}>{problem}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+          <p className={saveOk ? 'save-status' : 'save-status failed'}>
+            {saveOk
+              ? '✓ Saved in this browser'
+              : '⚠ This browser is blocking saving. Use Export board to keep your work.'}
+          </p>
+        </section>
+
+        <BoardFileButtons
+          board={board}
+          gameInProgress={gameInProgress}
+          onImport={onImport}
+          onStartOver={onStartOver}
+        />
+      </footer>
     </main>
   );
 }

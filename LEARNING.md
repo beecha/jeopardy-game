@@ -160,3 +160,99 @@ Leave something out, and the listener keeps an old value. That's called a
 3. Remove `onClose` from the `useEffect` dependency array. React will still
    work here, but read the "stale closure" paragraph above and work out why
    it *could* break. Then put it back.
+
+## Stage 3: saving and loading
+
+### What the host gets
+
+- **Auto-save.** Every change is saved in the browser. Refresh, close the tab,
+  restart the laptop: the board, the game and the scores are still there.
+- **Export board** downloads the board as a `.json` file to keep or share.
+  (Only the board, not the game. A board file is like a quiz you hand to
+  another host, and their game starts fresh.)
+- **Import board** loads one of those files. Try `samples/sample-board.json`.
+- **Start over** wipes the save for a blank board.
+
+### localStorage: the browser's small key-value table
+
+`localStorage` is a table with two columns, key and value, that the browser
+keeps per website. Values must be text, so we turn objects into text with
+`JSON.stringify` and back with `JSON.parse`. The data stays in *this browser
+on this laptop*. Another browser, or a private window, has its own separate table.
+
+### The save effect
+
+```jsx
+useEffect(() => {
+  setSaveOk(saveState(window.localStorage, { board, game, mode }));
+}, [board, game, mode]);
+```
+
+"Whenever board, game or mode changes, save." This is the second kind of
+effect: Stage 2's set up a listener and needed a cleanup; this one just
+*syncs React state out to something else* (storage), and needs no cleanup.
+
+In development, React's StrictMode deliberately runs each effect twice
+when the app starts, to flush out effects that break if repeated. Saving
+twice is harmless, which is exactly what StrictMode is checking.
+
+### Loading once: lazy initial state
+
+```jsx
+const [saved] = useState(() => loadState(window.localStorage));
+```
+
+Passing a **function** to `useState` means "call this only for the first
+draw." Passing `loadState(...)` directly would read and parse storage on
+every redraw and then ignore the result. Wasted work.
+
+### Never trust data from outside
+
+A file someone picked, or a save from an older version, could be anything.
+`storage.js` checks every field before the app sees it, and rebuilds the board
+from scratch so unknown extra fields are dropped. It's the same idea as
+validating a CSV before inserting it into a table, instead of letting bad
+rows fail halfway through. Errors name the exact spot:
+*"Subject 2, clue 3: points must be a number of 0 or more."*
+
+The saved data and the file both carry a **version number**. If the shape ever
+changes, the version tells the app which shape it's reading, like a
+database migration number.
+
+### Dependency injection, in small
+
+`loadState(storage)` takes the storage as an argument instead of reaching for
+`window.localStorage` itself. The browser passes the real thing, and the tests
+pass a fake built on a `Map`. That's how `npm test` can test saving without
+a browser, and even fake a "storage is full" error.
+
+### Two bugs this stage would have caused, and their fixes
+
+1. **Out-of-range selection.** If cell (column 6) was selected and you imported a
+   3-column board, the editor would read a column that doesn't exist and crash.
+   Fix: `EditorScreen` works out a safe `selected` on every draw. If the chosen
+   cell is gone, it uses the first one. *Derived state again* (Stage 2).
+2. **Stale size boxes.** `SizeControls` keeps its own draft numbers, so after
+   an import it would still show 5 × 5. Fix: `key={`${subjects}x${questions}`}`.
+   When a component's `key` changes, React throws it away and builds a fresh one,
+   so its state starts over from the new props.
+
+### Files in the browser
+
+A web page can't write to your disk; that would be a big security hole.
+- **Export** builds the file in memory (`Blob`), gives it a temporary address
+  (`URL.createObjectURL`), and clicks a hidden download link.
+- **Import** uses `<input type="file">`. The *host* picks the file and the
+  page may read only that file. `useRef` lets our nicer-looking button click
+  the hidden input.
+- `await file.text()`: reading takes time, so it returns a *Promise* (a
+  "this will be ready soon" ticket). `await` waits for it without freezing the page.
+
+### Try it yourself
+
+1. Open the browser's developer tools (F12) → **Application** → **Local Storage**
+   → `http://localhost:5173` (or the address you use). Find the `trivia-board` key and look at your saved game.
+2. Export a board, open the `.json` in a text editor, change a clue, and import it.
+   Then break it on purpose (make a `value` into `"abc"`) and import it again.
+3. Write a test in `storage.test.js` for a board whose title is a number
+   (`title: 5`). What should happen? Run `npm test`.

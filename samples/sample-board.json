@@ -1,0 +1,41 @@
+{
+  "type": "trivia-board",
+  "version": 1,
+  "board": {
+    "title": "Sample Night",
+    "subjects": [
+      {
+        "name": "Science",
+        "clues": [
+          { "value": 100, "question": "This gas makes up about 78% of Earth's air.", "answer": "Nitrogen" },
+          { "value": 200, "question": "The closest planet to the Sun.", "answer": "Mercury" },
+          { "value": 300, "question": "The number of bones in an adult human body.", "answer": "206" }
+        ]
+      },
+      {
+        "name": "Geography",
+        "clues": [
+          { "value": 100, "question": "The largest ocean on Earth.", "answer": "The Pacific Ocean" },
+          { "value": 200, "question": "The capital city of Canada.", "answer": "Ottawa" },
+          { "value": 300, "question": "The only continent with no permanent human residents.", "answer": "Antarctica" }
+        ]
+      },
+      {
+        "name": "Computers",
+        "clues": [
+          { "value": 100, "question": "The language that styles web pages, known by three letters.", "answer": "CSS" },
+          { "value": 200, "question": "In SQL, the keyword that removes duplicate rows from a result.", "answer": "DISTINCT" },
+          { "value": 300, "question": "The JavaScript runtime this game's tools run on.", "answer": "Node.js" }
+        ]
+      },
+      {
+        "name": "Food",
+        "clues": [
+          { "value": 100, "question": "The main ingredient in guacamole.", "answer": "Avocado" },
+          { "value": 200, "question": "The country where sushi comes from.", "answer": "Japan" },
+          { "value": 300, "question": "The spice that gives curry its yellow color.", "answer": "Turmeric" }
+        ]
+      }
+    ]
+  }
+}
