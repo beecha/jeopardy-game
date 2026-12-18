@@ -256,3 +256,62 @@ A web page can't write to your disk; that would be a big security hole.
    Then break it on purpose (make a `value` into `"abc"`) and import it again.
 3. Write a test in `storage.test.js` for a board whose title is a number
    (`title: 5`). What should happen? Run `npm test`.
+
+## Change of plan: serverless, on GitHub Pages
+
+The original Stage 4 was an Express (Node.js) server. That's dropped. The
+game should be a page anyone can open at `beecha.github.io/jeopardy-game`,
+with nothing to run.
+
+### Why this works with no server
+
+`npm run build` turns the React code into plain files: one `index.html`, one
+`.js` file and one `.css` file in `dist/`. A browser can run those on its own.
+GitHub Pages is a free host that serves files like these. It can't run code
+on the server side, and this game doesn't need it to:
+
+| Need | Serverless answer |
+|---|---|
+| Show the game | Static files on GitHub Pages |
+| Remember boards and scores | `localStorage` in the browser (Stage 3) |
+| Share a board | Export and Import `.json` files (Stage 3) |
+| Projector window (Stage 5) | Two windows of the same browser can talk using `BroadcastChannel` |
+| Buzzers (Stage 6) | Keyboard keys, one per team |
+
+What it *can't* do without a server: phones as buzzers, or a board library
+shared between different computers. Both need something in the middle that
+every device can reach.
+
+### Where Node.js still fits
+
+Node isn't gone. It's the **toolbox**, not the server: it runs Vite to build
+the site, runs `npm test`, and on GitHub it runs the same steps to publish.
+
+### Relative asset addresses
+
+`vite.config.js` has `base: './'`. The built page then asks for
+`./assets/index.js` (next to me) instead of `/assets/index.js` (from the top
+of the site). On Pages the game lives in the `/jeopardy-game/` subfolder, so
+the top-of-site address would point at the wrong place and you'd get a blank page.
+
+### The deploy workflow: CI/CD with a test gate
+
+`.github/workflows/deploy.yml` tells GitHub Actions what to do on each push to `main`:
+
+1. Check out the code. 2. Install Node. 3. `npm ci` (install exactly what
+`package-lock.json` lists). 4. **`npm test`**. 5. `npm run build`. 6. Publish `dist/`.
+
+If step 4 fails, the run stops and the live site keeps the last good
+version. That's the **test gate**: like the after-hours deployment checklist,
+except a machine runs it on every push. *CI* (continuous integration) is
+"test every change"; *CD* (continuous deployment) is "and ship it if it passes."
+
+Pull requests run the tests too, but never publish, so you see a ✓ or ✗ on
+the pull request before you merge.
+
+### One origin for all your Pages
+
+Every `beecha.github.io/...` project shares one *origin* (scheme + host + port),
+and `localStorage` is per origin. So all your Pages projects share one storage
+table. That's why the save key is the specific `trivia-board`, not something
+generic like `data`.

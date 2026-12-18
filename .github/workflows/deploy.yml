@@ -1,0 +1,68 @@
+# Publishes the game to GitHub Pages: https://beecha.github.io/jeopardy-game/
+#
+# GitHub runs this on its own machines (a "runner"), not on your laptop.
+# The flow is a little like an after-hours deployment checklist:
+#   1. get the code   2. install   3. run the tests   4. build   5. publish
+# If the tests fail, the job stops at step 3 and the live site is untouched.
+# That is the "test gate".
+
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]     # every push to main tests and publishes
+  pull_request:          # pull requests are tested, but never published
+  workflow_dispatch:     # adds a "Run workflow" button on GitHub's Actions tab
+
+# What this workflow's temporary access token may do. Least privilege:
+# read the code, and write to Pages, nothing else.
+permissions:
+  contents: read
+  pages: write
+  id-token: write        # lets GitHub prove to Pages who is publishing
+
+# If two pushes land close together, finish the running deploy, then do the newest.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v5
+
+      - name: Install Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm     # reuse downloaded packages between runs
+
+      - name: Install packages exactly as locked
+        run: npm ci      # like npm install, but strictly follows package-lock.json
+
+      - name: Run the tests (the gate)
+        run: npm test
+
+      - name: Build the site into dist/
+        run: npm run build
+
+      - name: Package dist/ for Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    # Only after build succeeded, and never for pull requests.
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
